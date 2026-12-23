@@ -31,8 +31,8 @@ CF_API_TOKEN="${CF_API_TOKEN:-}"
 CF_ZONES="${CF_ZONES:-${CF_ZONE_ID:-}}"
 MONITOR_URL="${MONITOR_URL:-https://hayahora.futbol/estado/blocked-any.txt}"
 LOCAL_BLOCKED_FILE="${LOCAL_BLOCKED_FILE:-}"
-STATE_DIR="${STATE_DIR:-/var/lib/cf-zone-pause}"
-LOG_FILE="${LOG_FILE:-/var/log/cf-zone-pause.log}"
+STATE_DIR="${STATE_DIR:-/var/lib/pause-active-cf-zones}"
+LOG_FILE="${LOG_FILE:-/var/log/pause-active-cf-zones.log}"
 DRY_RUN="${DRY_RUN:-true}"
 COOLDOWN_MINUTES="${COOLDOWN_MINUTES:-0}"
 DOH_ENDPOINT="${DOH_ENDPOINT:-https://dns.google/resolve}"
@@ -214,7 +214,7 @@ fi
 
 if [[ "$used_local_file" == false ]]; then
     curl -fsS --retry 2 --retry-delay 2 --connect-timeout 8 --max-time 30 \
-        -H 'User-Agent: cf-zone-pause/1.3' \
+        -H 'User-Agent: pause-active-cf-zones/1.3' \
         "$MONITOR_URL" -o "$TMP_DIR/monitor.txt" \
         || die "No se pudo descargar blocked-any.txt; no se cambiará ninguna zona."
 fi
