@@ -100,5 +100,45 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
   ```bash
   sudo env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin bash -c 'set -a && . /etc/pause-active-cf-zones/env && set +a && exec /usr/local/bin/pause-active-cf-zones.sh'
   ```
+  
+# Rotacion del archivo de log 
+
+Para evitar que `/var/log/pause-active-cf-zones.log` crezca sin límite, como `root` configurar **`logrotate`** (rotación diaria o por tamaño, compresión y retención limitada).
+
+### 1. Configurar `logrotate` para `/var/log/pause-active-cf-zones.log`
+
+```bash
+cat <<'EOF' > /etc/logrotate.d/pause-active-cf-zones
+/var/log/pause-active-cf-zones.log {
+    daily
+    rotate 14
+    maxsize 20M
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    create 0600 root root
+}
+EOF
+```
+
+* **`daily` + `maxsize 20M`**: rota cada día o antes si supera 20 MB.
+* **`rotate 14`**: conserva como máximo 14 archivos rotados.
+* **`copytruncate`**: copia el contenido y trunca el archivo en sitio, evitando que una ejecución activa de `cron` escriba en un descriptor antiguo tras rotar.
+* **`notifempty` / `missingok`**: no rota si está vacío ni falla si aún no existe.
+
+### 2. Verificar la configuración
+
+```bash
+logrotate -d /etc/logrotate.d/pause-active-cf-zones
+```
+
+*Verification:* Revisa la salida en modo simulación (`-d`) para confirmar que no hay errores de sintaxis y que apunta a `/var/log/pause-active-cf-zones.log`.
+
+Para forzar una rotación inmediata de prueba.
+```bash
+logrotate -f /etc/logrotate.d/pause-active-cf-zones
+```
 ## License
 [GNU General Public License v2](http://opensource.org/licenses/GPL-2.0)
